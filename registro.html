@@ -1,95 +1,52 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Registro — TimeLux</title>
-  <link rel="stylesheet" href="styles/style.css" />
-</head>
-<body>
-  <!-- HEADER -->
-  <header class="header">
-    <a class="brand" href="index.html"><img src="assets/logo.png" alt="TimeLux"/><span>TimeLux</span></a>
-    <nav class="nav">
-      <a href="index.html">Inicio</a>
-      <a href="productos.html">Productos</a>
-      <a href="contacto.html">Contacto</a>
-      <a href="registro.html" class="active">Registro</a>
-    </nav>
-  </header>
+<script type="module">
+  import {
+    isAllowedEmail, isValidPassword, isLengthBetween,
+    setSession, renderSessionUI, setFieldState
+  } from './js/validations.js';
 
-  <!-- FORMULARIO DE REGISTRO -->
-  <main class="form-page" style="max-width:520px;margin:auto">
-    <h1>Crear cuenta</h1>
+  const form = document.getElementById('form-register');
+  const hint = document.getElementById('reg-hint');
 
-    <form id="form-register" class="card" style="padding:16px" novalidate>
-      <!-- Nombre -->
-      <label>Nombre (máx. 50)
-        <input name="nombre" maxlength="50" required
-               style="width:100%;background:var(--card);color:var(--text);
-                      border:1px solid #333;border-radius:8px;padding:8px">
-      </label><br><br>
+  // Inputs
+  const inputNombre    = form.querySelector('input[name="nombre"]');
+  const inputApellidos = form.querySelector('input[name="apellidos"]');
+  const inputCorreo    = form.querySelector('input[name="correo"]');
+  const inputPass      = form.querySelector('input[name="password"]');
 
-      <!-- Apellidos -->
-      <label>Apellidos (máx. 100)
-        <input name="apellidos" maxlength="100" required
-               style="width:100%;background:var(--card);color:var(--text);
-                      border:1px solid #333;border-radius:8px;padding:8px">
-      </label><br><br>
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
 
-      <!-- Correo -->
-      <label>Correo (duoc.cl / profesor.duoc.cl / gmail.com)
-        <input name="correo" type="email" maxlength="100" required
-               style="width:100%;background:var(--card);color:var(--text);
-                      border:1px solid #333;border-radius:8px;padding:8px">
-      </label><br><br>
+    const nombre    = inputNombre.value;
+    const apellidos = inputApellidos.value;
+    const correo    = inputCorreo.value.trim();
+    const password  = inputPass.value;
 
-      <!-- Contraseña -->
-      <label>Contraseña (4 a 10)
-        <input name="password" type="password" minlength="4" maxlength="10" required
-               style="width:100%;background:var(--card);color:var(--text);
-                      border:1px solid #333;border-radius:8px;padding:8px">
-      </label><br>
+    // Reglas
+    const okNom  = isLengthBetween(nombre, 1, 50);
+    const okApe  = isLengthBetween(apellidos, 1, 100);
+    const okMail = isAllowedEmail(correo);
+    const okPwd  = isValidPassword(password);
 
-      <button class="btn" type="submit">Registrarme</button>
-      <p id="reg-hint" style="color:var(--muted)"></p>
-    </form>
-  </main>
+    // Pinta estados
+    setFieldState(inputNombre, okNom);
+    setFieldState(inputApellidos, okApe);
+    setFieldState(inputCorreo, okMail);
+    setFieldState(inputPass, okPwd);
 
-  <footer class="footer"><p>© <span id="year"></span> TimeLux</p></footer>
+    // Mensaje
+    hint.textContent =
+      !okNom  ? 'Nombre requerido (máx 50).'
+    : !okApe  ? 'Apellidos requeridos (máx 100).'
+    : !okMail ? 'Correo inválido o dominio no permitido.'
+    : !okPwd  ? 'La contraseña debe tener entre 4 y 10 caracteres.'
+    : '';
 
-  <script src="js/products.js"></script>
-  <script src="js/app.js"></script>
+    if (!okNom || !okApe || !okMail || !okPwd) return;
 
-  <!-- Lógica de registro -->
-  <script type="module">
-    import { isAllowedEmail, isValidPassword, setSession, renderSessionUI } from './js/validations.js';
-
-    const form = document.getElementById('form-register');
-    const hint = document.getElementById('reg-hint');
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const fd = new FormData(form);
-      const nombre    = String(fd.get('nombre') || '').trim();
-      const apellidos = String(fd.get('apellidos') || '').trim();
-      const correo    = String(fd.get('correo') || '').trim();
-      const password  = String(fd.get('password') || '');
-
-      // Validaciones básicas
-      if (!nombre || nombre.length > 50)   { hint.textContent = 'Nombre requerido (máx 50).'; return; }
-      if (!apellidos || apellidos.length > 100){ hint.textContent = 'Apellidos requeridos (máx 100).'; return; }
-      if (!isAllowedEmail(correo))         { hint.textContent = 'Correo inválido o dominio no permitido.'; return; }
-      if (!isValidPassword(password))      { hint.textContent = 'La contraseña debe tener entre 4 y 10 caracteres.'; return; }
-
-      // Registro exitoso → iniciamos sesión directamente
-      setSession(correo);
-      renderSessionUI();
-
-      hint.textContent = '¡Cuenta creada! Bienvenido/a.';
-      setTimeout(() => location.href = 'productos.html', 600);
-    });
-  </script>
-</body>
-</html>
+    // Éxito → iniciar sesión
+    setSession(correo);
+    renderSessionUI();
+    hint.textContent = '¡Cuenta creada! Bienvenido/a.';
+    setTimeout(() => location.href = 'productos.html', 600);
+  });
+</script>
