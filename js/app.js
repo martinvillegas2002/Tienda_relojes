@@ -1,24 +1,30 @@
 // js/app.js
-// ------------------------------------------------------------------
-// Funciones globales de ayuda (formateo de CLP, año en footer),
-// carga de destacados en la home, y render de la sesión en el header.
-// ------------------------------------------------------------------
-
-/** Formatea un número a CLP: 123456 -> $123.456 */
+// -----------------------------------------------------------
+// Utilidades base
 function clp(n){ return `$${Number(n).toLocaleString('es-CL')}`; }
+window.clp = clp; // por si lo usas en otros archivos
 
-// Pinta el año actual en el footer (elemento con id="year")
+// Año en el footer
 (function(){
   const y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
 })();
 
-// En Home: pinta 3 productos destacados (los 3 primeros del catálogo)
-// Solo corre si existe el contenedor #featured-list en la página actual.
-(function(){
+// -----------------------------------------------------------
+// DESTACADOS (Home): pinta 3–4 productos en #featured-list
+function renderFeatured(){
   const box = document.getElementById('featured-list');
-  if (!box || !window.PRODUCTS) return;
-  const featured = PRODUCTS.slice(0,3);
+  if (!box) return; // esta página no tiene destacados
+
+  // Verifica que el catálogo esté cargado
+  if (!window.PRODUCTS || !Array.isArray(PRODUCTS)) {
+    box.innerHTML = '<p style="opacity:.7">No se pudo cargar el catálogo (js/products.js).</p>';
+    return;
+  }
+
+  // Toma los primeros 4 como destacados (ajusta si quieres)
+  const featured = PRODUCTS.slice(0, 4);
+
   box.innerHTML = featured.map(p => `
     <article class="card">
       <img src="${p.img}" alt="${p.name}">
@@ -29,15 +35,7 @@ function clp(n){ return `$${Number(n).toLocaleString('es-CL')}`; }
       </div>
     </article>
   `).join('');
-})();
+}
 
-// Carga opcional: pinta en el header la sesión (Hola, correo · Salir)
-// Se importa de validations.js como módulo dinámico para no romper navegadores viejos.
-(async () => {
-  try {
-    const { renderSessionUI } = await import('./validations.js');
-    renderSessionUI();
-  } catch {
-    // si falla, ignoramos silenciosamente (no es crítico)
-  }
-})();
+// Lanza al cargar el DOM
+document.addEventListener('DOMContentLoaded', renderFeatured);

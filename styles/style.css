@@ -1,87 +1,93 @@
-/* ==================== Variables (paleta de colores) ====================
-   Centralizamos colores para mantener consistencia visual.
-   Si mañana cambias el dorado de marca, lo haces aquí y se aplica a todo. */
+/* ==================== Variables (paleta de colores) ==================== */
 :root{
   --bg:#0e0e10;    /* fondo global del sitio */
   --card:#16161a;  /* fondo de tarjetas/inputs */
   --text:#eaeaea;  /* texto principal */
   --muted:#9aa0a6; /* texto secundario */
-  --brand:#d4af37; /* color dorado de marca */
+  --brand:#d4af37; /* dorado de marca */
 }
 
 /* ==================== Reset básico y tipografía ==================== */
-*{ box-sizing:border-box }        /* incluir padding/border en el cálculo del ancho/alto */
+*{ box-sizing:border-box }
 body{
   margin:0;
   font-family: system-ui,-apple-system, Segoe UI, Roboto, Ubuntu, Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
-img{ max-width:100%; display:block } /* imágenes responsivas por defecto */
-a{ color:inherit; text-decoration:none } /* links sin subrayado (lo controlamos via hover/active) */
+img{ max-width:100%; display:block }
+a{ color:inherit; text-decoration:none }
 
-/* ==================== Header y navegación ====================
-   Barra superior fija (sticky), con logo a la izquierda y navegación a la derecha. */
+/* ==================== Header y navegación ==================== */
 .header{
-  position:sticky; top:0;                         /* se queda arriba al hacer scroll */
+  position:sticky; top:0;
   display:flex; align-items:center; justify-content:space-between;
-  padding:12px 20px; background:#121214; border-bottom:1px solid #222;
+  padding:12px 20px; background:#7b7b85; border-bottom:1px solid #222;
 }
-.brand{ display:flex; align-items:center; gap:10px; font-weight:700 } /* logo + nombre */
-.brand img{ width:36px; height:36px }                                   /* tamaño del logo */
-.nav{ display:flex; gap:14px; align-items:center }                      /* links del menú */
-.nav a{ opacity:.9 }                                                    /* ligera desaturación */
-.nav a.active, .nav a:hover{ color: var(--brand) }                      /* resalta activo/hover */
-.cart-link{ font-weight:700 }                                           /* resalta carrito */
-
-/* Subrayado dorado del link activo (decorativo) */
+.brand{ display:flex; align-items:center; gap:10px; font-weight:700 }
+.brand img{ width:100px; height:auto }
+.nav{ display:flex; gap:14px; align-items:center }
+.nav a{ opacity:.9 }
+.nav a.active, .nav a:hover{ color: var(--brand) }
+.cart-link{ font-weight:700 }
 .nav a.active{ position:relative }
 .nav a.active::after{
   content:""; position:absolute; left:0; right:0; bottom:-6px; height:2px;
   background:var(--brand); border-radius:2px;
 }
 
-/* ==================== Botones reutilizables ==================== */
+/* ==================== Botones ==================== */
 .btn, .btn-secondary{
-  padding:10px 16px; border-radius:10px; border:1px solid #333; cursor:pointer;
-  font-weight:700;
+  padding:10px 16px; border-radius:10px; border:1px solid #333; cursor:pointer; font-weight:700;
 }
-.btn{ background: var(--brand); color:#141414 }   /* botón principal dorado */
-.btn-secondary{ background:#232325; color:#fff }  /* botón secundario oscuro */
-/* micro-interacciones: hover/active/disabled */
-.btn{ transition: transform .05s ease, filter .15s ease, opacity .15s ease; }
-.btn:hover{ filter:brightness(1.05); }
-.btn:active{ transform:translateY(1px); }
+.btn{ background: var(--brand); color:#141414 }
+.btn-secondary{ background:#232325; color:#fff }
+.btn{ transition: transform .05s ease, filter .15s ease, opacity .15s ease }
+.btn:hover{ filter:brightness(1.05) }
+.btn:active{ transform:translateY(1px) }
 .btn[disabled]{ opacity:.6; cursor:not-allowed }
 .btn-secondary:hover{ filter:brightness(1.1) }
 
-/* ==================== Footer (pie de página) ==================== */
+/* ==================== Footer ==================== */
 .footer{ padding:24px; text-align:center; border-top:1px solid #222; color: var(--muted) }
 
-/* ==================== Espaciado del contenido principal ==================== */
+/* ==================== Layout principal ==================== */
 main{ padding:24px }
 
-/* ==================== Hero (banner de portada) ==================== */
-.hero{ position:relative }
-.hero img{ width:100%; height:360px; object-fit:cover; filter:contrast(1.1) } /* imagen de fondo */
-.hero-text{ position:absolute; inset:auto 0 20% 8%; max-width:560px }          /* caja de textos superpuesta */
-.hero-text h1{ font-size:44px; margin:0 0 8px; color: var(--brand) }           /* titular destacado */
+/* ==================== Hero (banner) ==================== */
+.hero{ position:relative; margin-bottom:16px }
+.hero img{
+  width:100%;
+  height:280px;           /* altura reducida para que se vea “Destacados” */
+  object-fit:cover;
+  filter:contrast(1.1);
+}
+.hero-text{ position:absolute; inset:auto 0 14% 6%; max-width:560px }
+.hero-text h1{ font-size:44px; margin:0 0 8px; color: var(--brand) }
 
-/* ==================== Grids utilitarias ==================== */
-.grid{ display:grid; gap:20px }                           /* grilla base con separación */
-.grid-3{ grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) } /* cards responsivas */
+/* ==================== Grids ==================== */
+.grid{ display:grid; gap:16px }
+/* Hacemos .grid-3 autónoma (no depende de .grid) */
+.grid-3{
+  display:grid;
+  gap:16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
 
-/* ==================== Tarjetas (productos/destacados) ==================== */
+/* ==================== Cards (productos / destacados) ==================== */
 .card{
   background:var(--card);
-  border-radius:12px;
+  border-radius:8px;
   overflow:hidden;
   box-shadow:0 2px 4px rgba(0,0,0,.45);
-  transition: transform .12s ease, box-shadow .12s ease;  /* hover suave */
+  transition: transform .12s ease, box-shadow .12s ease;
 }
-.card:hover{
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+.card:hover{ transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.35) }
+.card img{
+  width:100%;
+  aspect-ratio: 1 / 1;   /* cuadradas */
+  object-fit:cover;       /* recorte sin deformar */
+  border-radius:8px 8px 0 0;
 }
 .card-body{ padding:12px }
 .card h3{ margin:0 0 6px; font-size:18px }
@@ -96,54 +102,48 @@ main{ padding:24px }
   background:var(--card); color:var(--text); border:1px solid #333; border-radius:8px; padding:8px 10px;
   min-width:180px;
 }
-
-/* Carrito (lista de items + resumen) */
 .cart{ margin-top:28px }
 .cart-item{ display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #222 }
 .cart-summary{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px }
 
-/* ==================== Página de detalle de producto ==================== */
-.detail-page{ padding:24px }                                               /* margen general */
-.detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start } /* 2 columnas */
-.detail-grid img{ width:100%; border-radius:12px; object-fit:cover }       /* imagen del producto */
-.detail-grid h1{ margin-top:0; color:var(--brand) }                         /* nombre del producto */
-.detail-grid .price{ font-size:20px; font-weight:700; margin:8px 0 }        /* precio destacado */
-.detail-actions{ display:flex; gap:10px; align-items:center; margin-top:10px } /* qty + botón */
+/* ==================== Detalle de producto ==================== */
+.detail-page{ padding:24px }
+.detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start }
+.detail-grid img{ width:100%; border-radius:12px; object-fit:cover }
+.detail-grid h1{ margin-top:0; color:var(--brand) }
+.detail-grid .price{ font-size:20px; font-weight:700; margin:8px 0 }
+.detail-actions{ display:flex; gap:10px; align-items:center; margin-top:10px }
 .detail-actions input[type="number"]{
   padding:8px; border-radius:6px; border:1px solid #333; background:var(--card); color:var(--text); max-width:100px;
 }
 
-/* ==================== Formularios y feedback de validación ==================== */
-.card form, form.card{ display:grid; gap:14px } /* columnas limpias dentro de tarjetas */
-label{ display:grid; gap:6px; font-size:14px; color:var(--text) } /* label encima del input */
-
+/* ==================== Formularios y validación ==================== */
+.card form, form.card{ display:grid; gap:14px }
+label{ display:grid; gap:6px; font-size:14px; color:var(--text) }
 .input,
 input[type="text"], input[type="email"], input[type="password"], input[type="number"],
 textarea, select{
   background: var(--card); color: var(--text);
   border:1px solid #333; border-radius:8px; padding:10px 12px; outline:none;
-  transition: border-color .15s ease, box-shadow .15s ease;  /* foco suave */
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 .input::placeholder, input::placeholder, textarea::placeholder{ color:#b9b9b9 }
 .input:focus, input:focus, textarea:focus, select:focus{
   border-color: var(--brand); box-shadow: 0 0 0 3px rgba(212,175,55,.15);
 }
-
-/* Borde rojo/verde según estado (clases que pondrá JS) */
 .is-invalid{ border-color:#ff4d4f !important; box-shadow:0 0 0 3px rgba(255,77,79,.15) !important }
 .is-valid  { border-color:#21c17a !important; box-shadow:0 0 0 3px rgba(33,193,122,.15) !important }
-
-.hint{ font-size:13px; color:var(--muted); margin:0 } /* texto de ayuda/de error */
+.hint{ font-size:13px; color:var(--muted); margin:0 }
 .hint.error{ color:#ff7875 }
 .hint.success{ color:#21c17a }
 
-/* ==================== Responsive (móviles) ==================== */
+/* ==================== Responsive ==================== */
 @media (max-width:720px){
-  .detail-grid{ grid-template-columns:1fr } /* una columna en pantallas pequeñas */
-  .hero img{ height:240px }                 /* banner menos alto en móvil */
+  .detail-grid{ grid-template-columns:1fr }
+  .hero img{ height:240px }
 }
 
-/* Utilidades rápidas (márgenes) + accesibilidad */
+/* Utilidades */
 .mt-8{ margin-top:8px } .mt-12{ margin-top:12px } .mt-16{ margin-top:16px }
 .mb-8{ margin-bottom:8px } .mb-12{ margin-bottom:12px } .mb-16{ margin-bottom:16px }
 .sr-only{ position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
