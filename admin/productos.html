@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin · Productos — TimeLux</title>
+  <link rel="stylesheet" href="../styles/style.css" />
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="admin.html"><img src="../assets/logo.png" alt="TimeLux"/><span>TimeLux · Admin</span></a>
+    <nav class="nav">
+      <a href="admin.html">Inicio Admin</a>
+      <a href="productos.html" class="active">Productos</a>
+      <a href="usuarios.html">Usuarios</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Mantenedor de Productos</h1>
+
+    <!-- LISTADO (demo: del catálogo en memoria) -->
+    <section class="card" style="padding:16px; margin-bottom:16px">
+      <h2>Listado actual</h2>
+      <div id="admin-prod-list" class="grid-3"></div>
+    </section>
+
+    <!-- FORM (crear / editar) -->
+    <section class="card" style="padding:16px">
+      <h2>Crear / Editar</h2>
+      <form id="form-prod" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px" novalidate>
+        <label>Código (ID único)
+          <input class="input" name="id" maxlength="30" required placeholder="ej: seiko-5">
+        </label>
+
+        <label>Nombre
+          <input class="input" name="name" maxlength="100" required>
+        </label>
+
+        <label>Precio (min 0, decimales)
+          <input class="input" name="price" type="number" min="0" step="0.01" required>
+        </label>
+
+        <label>Stock (entero, min 0)
+          <input class="input" name="stock" type="number" min="0" step="1" required>
+        </label>
+
+        <label>Stock crítico (opcional)
+          <input class="input" name="stockCritico" type="number" min="0" step="1">
+        </label>
+
+        <label>Categoría
+          <select class="input" name="category" required></select>
+        </label>
+
+        <label>Imagen (URL — opcional)
+          <input class="input" name="img" type="url" placeholder="https://...">
+        </label>
+
+        <label style="grid-column:1/-1">Descripción
+          <textarea class="input" name="desc" maxlength="500" required></textarea>
+        </label>
+
+        <div style="grid-column:1/-1; display:flex; gap:10px">
+          <button class="btn" type="submit">Guardar</button>
+          <button class="btn-secondary" type="button" id="btn-clear">Limpiar</button>
+        </div>
+        <p id="prod-hint" class="hint"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer"><p>© <span id="year"></span> TimeLux</p></footer>
+
+  <script src="../js/products.js"></script>
+  <script src="../js/app.js"></script>
+
+  <script type="module">
+    import { setFieldState, isLengthBetween, getRole } from '../js/validations.js';
+
+    // Guard: solo Admin
+    if (getRole() !== 'Admin') { alert('Acceso restringido.'); location.href = 'admin.html'; }
+
+    const selCat = document.querySelector('select[name="category"]');
+    selCat.innerHTML = ['<option value="">Seleccione...</option>', ...CATEGORIES.map(c=>`<option value="${c}">${c}</option>`)].join('');
+
+    // Render listado (usa PRODUCTS del catálogo en memoria)
+    const box = document.getElementById('admin-prod-list');
+    function renderList(){
+      box.innerHTML = PRODUCTS.map(p => `
+        <article class="card">
+          <img src="${p.img}" alt="${p.name}">
+          <div class="card-body">
+            <h3>${p.name}</h3>
+            <p class="price">$${Number(p.price).toLocaleString('es-CL')}</p>
+            <small>Stock: ${p.stock}</small>
+          </div>
+        </article>
+      `).join('');
+    }
+    renderList();
+
+    // Form de creación/edición (demo en memoria)
+    const form = document.getElementById('form-prod');
+    const hint = document.getElementById('prod-hint');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      // casting numérico
+      data.price = Number(data.price);
+      data.stock = Number(data.stock);
+      data.stockCritico = data.stockCritico ? Number(data.stockCritico) : 0;
+
+      // validaciones básicas
+      const okId   = isLengthBetween(data.id,   1, 30);
+      const okNom  = isLengthBetween(data.name, 1, 100);
+      const okDesc = isLengthBetween(data.desc, 1, 500);
+      const okCat  = isLengthBetween(data.category, 1, 50);
+      const okP    = Number.isFinite(data.price) && data.price >= 0;
+      const okS    = Number.isInteger(data.stock) && data.stock >= 0;
+
+      setFieldState(form.id,   okId);
+      setFieldState(form.name, okNom);
+      setFieldState(form.desc, okDesc);
+      setFieldState(form.category, okCat);
+      setFieldState(form.price, okP);
+      setFieldState(form.stock, okS);
+
+      hint.classList.remove('error','success');
+      if(!okId)   { hint.textContent='ID requerido (máx 30).';           hint.classList.add('error'); return; }
+      if(!okNom)  { hint.textContent='Nombre requerido (máx 100).';      hint.classList.add('error'); return; }
+      if(!okDesc) { hint.textContent='Descripción requerida (máx 500).'; hint.classList.add('error'); return; }
+      if(!okCat)  { hint.textContent='Seleccione categoría.';            hint.classList.add('error'); return; }
+      if(!okP)    { hint.textContent='Precio ≥ 0 (usa punto para decimales).'; hint.classList.add('error'); return; }
+      if(!okS)    { hint.textContent='Stock entero ≥ 0.';                hint.classList.add('error'); return; }
+
+      // DEMO: si ya existe, actualizamos; si no, insertamos
+      const idx = PRODUCTS.findIndex(p => p.id === data.id);
+      const newObj = {
+        id: data.id,
+        name: data.name,
+        price: data.price,
+        stock: data.stock,
+        category: data.category,
+        img: data.img || 'https://picsum.photos/seed/'+encodeURIComponent(data.id)+'/900/700',
+        desc: data.desc
+      };
+      if (idx >= 0) PRODUCTS[idx] = newObj; else PRODUCTS.push(newObj);
+
+      hint.textContent='Guardado en memoria (demo).';
+      hint.classList.add('success');
+      renderList();
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', ()=> form.reset());
+  </script>
+</body>
+</html>

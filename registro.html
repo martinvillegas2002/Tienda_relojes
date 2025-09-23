@@ -1,52 +1,100 @@
-<script type="module">
-  import {
-    isAllowedEmail, isValidPassword, isLengthBetween,
-    setSession, renderSessionUI, setFieldState
-  } from './js/validations.js';
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registro — TimeLux</title>
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="TimeLux"/><span>TimeLux</span></a>
+    <nav class="nav">
+      <a href="index.html">Inicio</a>
+      <a href="productos.html">Productos</a>
+      <a href="contacto.html">Contacto</a>
+      <a href="registro.html" class="active">Registro</a>
+    </nav>
+  </header>
 
-  const form = document.getElementById('form-register');
-  const hint = document.getElementById('reg-hint');
+  <main class="form-page" style="max-width:520px;margin:auto">
+    <h1>Crear cuenta</h1>
 
-  // Inputs
-  const inputNombre    = form.querySelector('input[name="nombre"]');
-  const inputApellidos = form.querySelector('input[name="apellidos"]');
-  const inputCorreo    = form.querySelector('input[name="correo"]');
-  const inputPass      = form.querySelector('input[name="password"]');
+    <!-- Form con validaciones simples de largo y dominio -->
+    <form id="form-register" class="card" style="padding:16px" novalidate>
+      <label>Nombre (máx. 50)
+        <input class="input" name="nombre" maxlength="50" required>
+      </label>
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+      <label>Apellidos (máx. 100)
+        <input class="input" name="apellidos" maxlength="100" required>
+      </label>
 
-    const nombre    = inputNombre.value;
-    const apellidos = inputApellidos.value;
-    const correo    = inputCorreo.value.trim();
-    const password  = inputPass.value;
+      <label>Correo (duoc.cl / profesor.duoc.cl / gmail.com)
+        <input class="input" name="correo" type="email" maxlength="100" required>
+      </label>
 
-    // Reglas
-    const okNom  = isLengthBetween(nombre, 1, 50);
-    const okApe  = isLengthBetween(apellidos, 1, 100);
-    const okMail = isAllowedEmail(correo);
-    const okPwd  = isValidPassword(password);
+      <label>Contraseña (4 a 10)
+        <input class="input" name="password" type="password" minlength="4" maxlength="10" required>
+      </label>
 
-    // Pinta estados
-    setFieldState(inputNombre, okNom);
-    setFieldState(inputApellidos, okApe);
-    setFieldState(inputCorreo, okMail);
-    setFieldState(inputPass, okPwd);
+      <button class="btn" type="submit">Registrarme</button>
+      <p id="reg-hint" class="hint"></p>
+    </form>
+  </main>
 
-    // Mensaje
-    hint.textContent =
-      !okNom  ? 'Nombre requerido (máx 50).'
-    : !okApe  ? 'Apellidos requeridos (máx 100).'
-    : !okMail ? 'Correo inválido o dominio no permitido.'
-    : !okPwd  ? 'La contraseña debe tener entre 4 y 10 caracteres.'
-    : '';
+  <footer class="footer"><p>© <span id="year"></span> TimeLux</p></footer>
 
-    if (!okNom || !okApe || !okMail || !okPwd) return;
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
 
-    // Éxito → iniciar sesión
-    setSession(correo);
-    renderSessionUI();
-    hint.textContent = '¡Cuenta creada! Bienvenido/a.';
-    setTimeout(() => location.href = 'productos.html', 600);
-  });
-</script>
+  <!-- Validación de registro + “sesión” demo -->
+  <script type="module">
+    import { isAllowedEmail, isValidPassword, isLengthBetween, setSession, renderSessionUI, setFieldState } from './js/validations.js';
+
+    const form = document.getElementById('form-register');
+    const hint = document.getElementById('reg-hint');
+
+    const inputNombre    = form.querySelector('input[name="nombre"]');
+    const inputApellidos = form.querySelector('input[name="apellidos"]');
+    const inputCorreo    = form.querySelector('input[name="correo"]');
+    const inputPass      = form.querySelector('input[name="password"]');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nombre    = inputNombre.value;
+      const apellidos = inputApellidos.value;
+      const correo    = inputCorreo.value.trim();
+      const password  = inputPass.value;
+
+      // Reglas de validación
+      const okNom  = isLengthBetween(nombre, 1, 50);
+      const okApe  = isLengthBetween(apellidos, 1, 100);
+      const okMail = isAllowedEmail(correo);
+      const okPwd  = isValidPassword(password);
+
+      // Estados visuales por campo
+      setFieldState(inputNombre, okNom);
+      setFieldState(inputApellidos, okApe);
+      setFieldState(inputCorreo, okMail);
+      setFieldState(inputPass, okPwd);
+
+      // Mensaje contextual
+      hint.textContent = !okNom  ? 'Nombre requerido (máx 50).'
+                     : !okApe  ? 'Apellidos requeridos (máx 100).'
+                     : !okMail ? 'Correo inválido o dominio no permitido.'
+                     : !okPwd  ? 'La contraseña debe tener entre 4 y 10 caracteres.'
+                     : '';
+
+      if (!okNom || !okApe || !okMail || !okPwd) return;
+
+      // “Registro” demo: iniciamos sesión con ese correo
+      setSession(correo);
+      renderSessionUI();
+      hint.textContent = '¡Cuenta creada! Bienvenido/a.';
+      setTimeout(() => location.href = 'productos.html', 600);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contacto — TimeLux</title>
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="TimeLux"/><span>TimeLux</span></a>
+    <nav class="nav">
+      <a href="index.html">Inicio</a>
+      <a href="productos.html">Productos</a>
+      <a href="contacto.html" class="active">Contacto</a>
+      <a class="cart-link" href="productos.html#carrito">🛒 <span id="cart-count">0</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Contacto</h1>
+
+    <!-- Formulario de contacto con validación visual (JS) -->
+    <form id="form-contact" class="card" style="max-width:520px; padding:16px;" novalidate>
+      <label>Nombre (máx. 100)
+        <input class="input" name="nombre" maxlength="100" required placeholder="Tu nombre">
+      </label>
+
+      <label>Correo (duoc.cl / profesor.duoc.cl / gmail.com)
+        <input class="input" name="correo" type="email" maxlength="100" placeholder="tu@duoc.cl (opcional)">
+      </label>
+
+      <label>Comentario (máx. 500)
+        <textarea class="input" name="comentario" maxlength="500" required placeholder="Cuéntanos en detalle"></textarea>
+      </label>
+
+      <button class="btn" type="submit">Enviar</button>
+      <!-- Mensaje de feedback (errores/éxito) -->
+      <p id="contact-hint" class="hint"></p>
+    </form>
+  </main>
+
+  <footer class="footer"><p>© <span id="year"></span> TimeLux</p></footer>
+
+  <!-- Catálogo + helpers (para el año y sesión en header) -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Lógica de validación de contacto (usa validations.js) -->
+  <script type="module">
+    import { isAllowedEmail, isLengthBetween, setFieldState } from './js/validations.js';
+
+    const form = document.getElementById('form-contact');
+    const hint = document.getElementById('contact-hint');
+
+    // Inputs a validar
+    const inputNombre = form.querySelector('input[name="nombre"]');
+    const inputCorreo = form.querySelector('input[name="correo"]');
+    const inputCom    = form.querySelector('textarea[name="comentario"]');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+
+      const nombre = inputNombre.value;
+      const correo = inputCorreo.value.trim();
+      const com    = inputCom.value;
+
+      // Reglas: nombre/comentario requeridos; correo opcional pero válido si se escribe
+      const okNom  = isLengthBetween(nombre, 1, 100);
+      const okCom  = isLengthBetween(com, 1, 500);
+      const okMail = correo === '' ? true : isAllowedEmail(correo);
+
+      // Pinta estados visuales (verde/rojo)
+      setFieldState(inputNombre, okNom);
+      setFieldState(inputCom, okCom);
+      if (correo !== '') setFieldState(inputCorreo, okMail);
+      else inputCorreo.classList.remove('is-valid','is-invalid'); // si está vacío, sin estado
+
+      // Mensajes amigables
+      hint.classList.remove('error','success');
+      if (!okNom){ hint.textContent='Nombre requerido (máx 100).'; hint.classList.add('error'); return; }
+      if (!okMail){ hint.textContent='Correo opcional pero de dominio permitido.'; hint.classList.add('error'); return; }
+      if (!okCom){ hint.textContent='Comentario requerido (máx 500).'; hint.classList.add('error'); return; }
+
+      // Simulación de "enviado"
+      hint.textContent='¡Mensaje enviado (demo)!';
+      hint.classList.add('success');
+      form.reset();
+      [inputNombre,inputCorreo,inputCom].forEach(i=> i.classList.remove('is-valid','is-invalid'));
+    });
+  </script>
+</body>
+</html>

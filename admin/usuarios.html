@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin · Usuarios — TimeLux</title>
+  <link rel="stylesheet" href="../styles/style.css" />
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="admin.html"><img src="../assets/logo.png" alt="TimeLux"/><span>TimeLux · Admin</span></a>
+    <nav class="nav">
+      <a href="admin.html">Inicio Admin</a>
+      <a href="productos.html">Productos</a>
+      <a href="usuarios.html" class="active">Usuarios</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Mantenedor de Usuarios</h1>
+
+    <section class="card" style="padding:16px">
+      <h2>Crear / Editar Usuario</h2>
+
+      <form id="form-user" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px" novalidate>
+        <label>RUN (sin puntos, con guion o sin guion)
+          <input class="input" name="run" placeholder="12.345.678-5" required>
+        </label>
+
+        <label>Nombres
+          <input class="input" name="nombres" maxlength="50" required>
+        </label>
+
+        <label>Apellidos
+          <input class="input" name="apellidos" maxlength="100" required>
+        </label>
+
+        <label>Correo (duoc / profesor.duoc / gmail)
+          <input class="input" name="correo" type="email" maxlength="100" required>
+        </label>
+
+        <label>Fecha de nacimiento (opcional)
+          <input class="input" name="fecha" type="date">
+        </label>
+
+        <label>Tipo de usuario
+          <select class="input" name="tipo" required>
+            <option value="">Seleccione...</option>
+            <option value="Admin">Admin</option>
+            <option value="Vendedor">Vendedor</option>
+            <option value="Cliente">Cliente</option>
+          </select>
+        </label>
+
+        <label>Región
+          <select class="input" name="region" required></select>
+        </label>
+
+        <label>Comuna
+          <select class="input" name="comuna" required></select>
+        </label>
+
+        <label style="grid-column:1/-1">Dirección (requerida, máx 300)
+          <input class="input" name="direccion" maxlength="300" required>
+        </label>
+
+        <div style="grid-column:1/-1; display:flex; gap:10px">
+          <button class="btn" type="submit">Guardar</button>
+          <button class="btn-secondary" type="button" id="btn-clear">Limpiar</button>
+        </div>
+        <p id="user-hint" class="hint"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer"><p>© <span id="year"></span> TimeLux</p></footer>
+
+  <script src="../js/products.js"></script>
+  <script src="../js/app.js"></script>
+
+  <script type="module">
+    import { isAllowedEmail, isLengthBetween, setFieldState, isValidRun, getRole } from '../js/validations.js';
+    import { REGIONES, COMUNAS } from '../js/geo.js';
+
+    // Guard: solo Admin
+    if (getRole() !== 'Admin') { alert('Acceso restringido.'); location.href = 'admin.html'; }
+
+    // Poblar Región y Comuna
+    const form = document.getElementById('form-user');
+    const selRegion = form.querySelector('select[name="region"]');
+    const selComuna = form.querySelector('select[name="comuna"]');
+    selRegion.innerHTML = ['<option value="">Seleccione...</option>', ...REGIONES.map(r=>`<option value="${r.id}">${r.nombre}</option>`)].join('');
+    selRegion.addEventListener('change', ()=>{
+      const id = selRegion.value;
+      const list = COMUNAS[id] || [];
+      selComuna.innerHTML = ['<option value="">Seleccione...</option>', ...list.map(c=>`<option value="${c}">${c}</option>`)].join('');
+    });
+
+    const hint = document.getElementById('user-hint');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const f = new FormData(form);
+      const data = Object.fromEntries(f.entries());
+
+      // Validaciones
+      const okRun   = isValidRun(data.run);
+      const okNom   = isLengthBetween(data.nombres, 1, 50);
+      const okApe   = isLengthBetween(data.apellidos, 1, 100);
+      const okMail  = isAllowedEmail(data.correo);
+      const okTipo  = isLengthBetween(data.tipo, 1, 20);
+      const okReg   = isLengthBetween(data.region, 1, 10);
+      const okCom   = isLengthBetween(data.comuna, 1, 60);
+      const okDir   = isLengthBetween(data.direccion, 1, 300);
+
+      setFieldState(form.run, okRun);
+      setFieldState(form.nombres, okNom);
+      setFieldState(form.apellidos, okApe);
+      setFieldState(form.correo, okMail);
+      setFieldState(form.tipo, okTipo);
+      setFieldState(form.region, okReg);
+      setFieldState(form.comuna, okCom);
+      setFieldState(form.direccion, okDir);
+
+      hint.classList.remove('error','success');
+      if(!okRun)  { hint.textContent='RUN inválido.';                                    hint.classList.add('error'); return; }
+      if(!okNom)  { hint.textContent='Nombres requeridos (máx 50).';                     hint.classList.add('error'); return; }
+      if(!okApe)  { hint.textContent='Apellidos requeridos (máx 100).';                  hint.classList.add('error'); return; }
+      if(!okMail) { hint.textContent='Correo inválido o dominio no permitido.';          hint.classList.add('error'); return; }
+      if(!okTipo) { hint.textContent='Seleccione tipo de usuario.';                      hint.classList.add('error'); return; }
+      if(!okReg)  { hint.textContent='Seleccione región.';                                hint.classList.add('error'); return; }
+      if(!okCom)  { hint.textContent='Seleccione comuna.';                                hint.classList.add('error'); return; }
+      if(!okDir)  { hint.textContent='Dirección requerida (máx 300).';                    hint.classList.add('error'); return; }
+
+      // DEMO: guardaríamos en arreglo / backend; aquí solo mostramos feedback
+      hint.textContent='Usuario guardado (demo).';
+      hint.classList.add('success');
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', ()=> form.reset());
+  </script>
+</body>
+</html>

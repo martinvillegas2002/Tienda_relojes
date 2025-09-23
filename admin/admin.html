@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — TimeLux</title>
+  <link rel="stylesheet" href="../styles/style.css" />
+</head>
+<body>
+  <!-- Header reutilizado -->
+  <header class="header">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="TimeLux"/><span>TimeLux</span></a>
+    <nav class="nav">
+      <a href="../index.html">Inicio</a>
+      <a href="../productos.html">Productos</a>
+      <a href="../contacto.html">Contacto</a>
+      <a class="cart-link" href="../productos.html#carrito">🛒 <span id="cart-count">0</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Panel de Administración</h1>
+    <p>Solo visible para <strong>rol Admin</strong>.</p>
+
+    <div class="grid grid-3">
+      <article class="card">
+        <div class="card-body">
+          <h3>Productos</h3>
+          <p>Crear / editar productos del catálogo.</p>
+          <a class="btn" href="productos.html">Ir a Productos</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-body">
+          <h3>Usuarios</h3>
+          <p>Crear / editar usuarios (RUN, dirección, rol, etc.).</p>
+          <a class="btn" href="usuarios.html">Ir a Usuarios</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer"><p>© <span id="year"></span> TimeLux</p></footer>
+
+  <!-- Helpers (año + sesión/roles) -->
+  <script src="../js/products.js"></script>
+  <script src="../js/app.js"></script>
+
+  <!-- Guard de rol: solo Admin puede ver -->
+  <script type="module">
+    import { getRole } from '../js/validations.js';
+    if (getRole() !== 'Admin') {
+      alert('Acceso restringido a Administradores.');
+      location.href = '../index.html';
+    }
+  </script>
+</body>
+</html>
